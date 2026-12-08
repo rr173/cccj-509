@@ -43,7 +43,23 @@ from py7zr.properties import (
     PRESET_DEFAULT,
     PRESET_EXTREME,
 )
-from py7zr.py7zr import ArchiveInfo, FileInfo, SevenZipFile, is_7zfile, pack_7zarchive, unpack_7zarchive
+try:  # the full py7zr engine needs third-party codec/volume deps; the
+    # stdlib-only receiver modules below must remain importable in a minimal
+    # environment (e.g. acceptance harnesses that only exercise recovery).
+    from py7zr.py7zr import ArchiveInfo, FileInfo, SevenZipFile, is_7zfile, pack_7zarchive, unpack_7zarchive
+except ImportError:  # pragma: no cover - minimal environment without optional deps
+    ArchiveInfo = FileInfo = SevenZipFile = None  # type: ignore[assignment]
+
+    def is_7zfile(*_args, **_kwargs):  # type: ignore[misc]
+        raise ImportError("py7zr engine dependencies are not installed")
+
+    def pack_7zarchive(*_args, **_kwargs):  # type: ignore[misc]
+        raise ImportError("py7zr engine dependencies are not installed")
+
+    def unpack_7zarchive(*_args, **_kwargs):  # type: ignore[misc]
+        raise ImportError("py7zr engine dependencies are not installed")
+
+
 from py7zr.version import __version__
 from py7zr.volume_receiver import (
     MemberInfo,
@@ -68,6 +84,39 @@ from py7zr.volume_receiver import (
     ManifestError,
     VerifiedStream,
     open_receiver,
+)
+from py7zr.stream_receiver import (
+    StreamRecoveryReceiver,
+    StreamReceiver,
+    CaptureReceiver,
+    CaptureStreamReceiver,
+    CaptureRecoveryReceiver,
+    SevenZStreamReceiver,
+    SevenZipStreamScanner,
+    SevenZStreamScanner,
+    StreamScanner,
+    PacketRecoveryReceiver,
+    PacketStreamReceiver,
+    RecoveryReceiver,
+    ArchiveStreamReceiver,
+    ConcatSevenZReceiver,
+    CaptureScanner,
+    RecoveryResult,
+    PackageDelivery,
+    CandidateRejection,
+    StreamRecoveryError,
+    ReceiverClosedError,
+    RejectReason,
+    recover_capture,
+    recover_batches,
+    recover_stream,
+    recover_capture_file,
+    recover_file,
+    scan_capture,
+    scan_stream,
+    extract_packages,
+    iter_capture_events,
+    MAGIC_7Z as STREAM_MAGIC_7Z,
 )
 
 __copyright__ = "Copyright (C) 2019-2021 Hiroshi Miura"
@@ -132,4 +181,36 @@ __all__ = [
     "GroupCorruptError",
     "UnsupportedMemberError",
     "MemberNotFoundError",
+    # Streaming concatenated-capture recovery entry point
+    "StreamRecoveryReceiver",
+    "StreamReceiver",
+    "CaptureReceiver",
+    "CaptureStreamReceiver",
+    "CaptureRecoveryReceiver",
+    "SevenZStreamReceiver",
+    "SevenZipStreamScanner",
+    "SevenZStreamScanner",
+    "StreamScanner",
+    "PacketRecoveryReceiver",
+    "PacketStreamReceiver",
+    "RecoveryReceiver",
+    "ArchiveStreamReceiver",
+    "ConcatSevenZReceiver",
+    "CaptureScanner",
+    "RecoveryResult",
+    "PackageDelivery",
+    "CandidateRejection",
+    "StreamRecoveryError",
+    "ReceiverClosedError",
+    "RejectReason",
+    "recover_capture",
+    "recover_batches",
+    "recover_stream",
+    "recover_capture_file",
+    "recover_file",
+    "scan_capture",
+    "scan_stream",
+    "extract_packages",
+    "iter_capture_events",
+    "STREAM_MAGIC_7Z",
 ]
