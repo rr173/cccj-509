@@ -45,6 +45,30 @@ from py7zr.properties import (
 )
 from py7zr.py7zr import ArchiveInfo, FileInfo, SevenZipFile, is_7zfile, pack_7zarchive, unpack_7zarchive
 from py7zr.version import __version__
+from py7zr.volume_receiver import (
+    MemberInfo,
+    MemberNotFoundError,
+    Partial7zReceiver,
+    RequestResult,
+    RequestStatus,
+    Receiver,
+    SplitVolumeReceiver,
+    Status,
+    VolumeInfo,
+    VolumeLengthMismatchError,
+    VolumeReceiver,
+    VolumeReceiverError,
+    VolumeReception,
+    WaitingForVolumes,
+    ArchiveCorruptError,
+    BadMagicError,
+    HeaderCorruptError,
+    GroupCorruptError,
+    UnsupportedMemberError,
+    ManifestError,
+    VerifiedStream,
+    open_receiver,
+)
 
 __copyright__ = "Copyright (C) 2019-2021 Hiroshi Miura"
 
@@ -85,4 +109,27 @@ __all__ = [
     "CHECK_NONE",
     "PRESET_DEFAULT",
     "PRESET_EXTREME",
+    # Split-volume reception / partial archive download entry point
+    "VolumeReceiver",
+    "SplitVolumeReceiver",
+    "VolumeReception",
+    "Partial7zReceiver",
+    "Receiver",
+    "open_receiver",
+    "Status",
+    "RequestStatus",
+    "VolumeInfo",
+    "MemberInfo",
+    "RequestResult",
+    "VerifiedStream",
+    "VolumeReceiverError",
+    "ManifestError",
+    "VolumeLengthMismatchError",
+    "WaitingForVolumes",
+    "ArchiveCorruptError",
+    "BadMagicError",
+    "HeaderCorruptError",
+    "GroupCorruptError",
+    "UnsupportedMemberError",
+    "MemberNotFoundError",
 ]
